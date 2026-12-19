@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexus — one chat window for several LLMs
 
-## Getting Started
+A small Next.js app that puts six model providers behind a single chat interface, so free
+and local models can be used side by side with paid ones without switching tabs.
 
-First, run the development server:
+| Provider | How it is called | Cost |
+|---|---|---|
+| Gemini | Google Generative Language API | free tier |
+| Groq | OpenAI-compatible endpoint | free tier |
+| Ollama | Local server, `http://localhost:11434` | free, offline |
+| FreeLLMAPI | Local router ([tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi)), one key, automatic failover | free |
+| Claude | Anthropic Messages API | paid |
+| OpenAI | Chat Completions API | paid |
+
+## How it works
+
+- `app/api/chat/route.ts` — one server route; picks the provider, translates the message
+  history into that provider's format and returns the reply.
+- `lib/providers.ts` — provider list, default models and where to get a key.
+- `lib/keys.ts` — keys and local URLs are kept in the browser's `localStorage`, never in the
+  repository. Server-side, `<PROVIDER>_API_KEY` and `FREELLMAPI_URL` environment variables
+  are used as a fallback.
+- `components/Settings.tsx` — enter keys and local endpoints.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open Settings, add a key for any provider (or start Ollama locally), pick a model and chat.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What this does not do yet
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Replies are returned whole, not streamed.
+- No conversation history is saved between sessions.
+- Phase 1 only: side-by-side comparison of several models on the same prompt is planned, not built.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+— Prathamesh Bedre
